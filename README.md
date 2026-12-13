@@ -133,6 +133,7 @@ All other `View` props (`testID`, `accessibilityLabel`, `pointerEvents`, …) ar
 
 - **iOS** – iOS has no public SVG API, so the library uses CoreSVG, the system framework UIKit uses for SVG assets, resolved at runtime. If it is ever unavailable, the view calls `onError` instead of crashing.
 - **Android** – uses AndroidSVG 1.4. Support for advanced SVG features (filters, some CSS) follows that library.
+- **Alpha masks** – neither CoreSVG nor AndroidSVG supports `mask-type: alpha` (common in Figma exports): they mask by luminance, so black alpha-mask content hides everything it masks. On both platforms such masks are rewritten into equivalent luminance masks before parsing. Fills set by `<style>` sheet rules inside an alpha mask are not rewritten.
 - **Web** – rendered through `<img>`, which keeps the vector crisp at any zoom and sandboxes the SVG (no scripts or external requests). Servers without CORS headers still display, but are only cached in memory.
 - SVGs must declare a size via `viewBox` or `width`/`height`; documents without one report an error.
 - Only remote `http(s)` URLs are supported; local files and `require()` assets are not.

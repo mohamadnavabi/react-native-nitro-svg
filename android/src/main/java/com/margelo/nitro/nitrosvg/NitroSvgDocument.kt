@@ -50,7 +50,8 @@ internal class NitroSvgDocument private constructor(
      */
     fun parse(bytes: ByteArray, fetchedAt: Long): NitroSvgDocument {
       return try {
-        val svg = SVG.getFromInputStream(ByteArrayInputStream(bytes))
+        // AndroidSVG ignores `mask-type: alpha`; see NitroSvgAlphaMasks.
+        val svg = SVG.getFromInputStream(ByteArrayInputStream(NitroSvgAlphaMasks.rewrite(bytes)))
         fillViewport(svg)
         NitroSvgDocument(svg, bytes.size, fetchedAt)
       } catch (e: NitroSvgException) {

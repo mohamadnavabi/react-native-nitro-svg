@@ -82,7 +82,9 @@ final class NitroSvgDocument: @unchecked Sendable {
   /// Parses `data`. Call off the main thread: large documents take milliseconds.
   init(data: Data, fetchedAt: Date) throws {
     guard let coreSVG = CoreSVG.shared else { throw NitroSvgError.coreSvgUnavailable }
-    guard let handle = coreSVG.createFromData(data as CFData, nil) else { throw NitroSvgError.invalidDocument }
+    // CoreSVG ignores `mask-type: alpha`; see NitroSvgAlphaMasks.
+    let source = NitroSvgAlphaMasks.rewrite(data)
+    guard let handle = coreSVG.createFromData(source as CFData, nil) else { throw NitroSvgError.invalidDocument }
     let canvasSize = coreSVG.getCanvasSize(handle)
     guard canvasSize.width.isFinite, canvasSize.height.isFinite,
           canvasSize.width > 0, canvasSize.height > 0 else {
